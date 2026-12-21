@@ -4,26 +4,26 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>xFEASO - Native Excel Cashflow Engine</title>
-  <meta name="description" content="A fast, glass-box Australian residential land subdivision feasibility engine built natively in Microsoft Excel with an Office.js sidebar and AI-native Deal JSON (v1.3) workflow." />
+  <meta name="description" content="A fast, glass-box Australian residential land subdivision feasibility engine built natively in Microsoft Excel with an Office.js sidebar and open JSON deal schema (v1.3)." />
   <link rel="icon" type="image/png" href="xfeaso-mark-512.png" />
 
-  <!-- Barlow (DIN/Bahnschrift geometric sans fallback) + IBM Plex Mono -->
+  <!-- Barlow (DIN/Bahnschrift geometric sans), Inter (readable body), IBM Plex Mono (telemetry) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <style>
     /* ==========================================================================
-       xFEASO - Swiss / DIN Architectural Engineering Design Tokens
+       xFEASO - Swiss / DIN Architectural Engineering Design System
        ========================================================================== */
     :root {
       --canvas: #F4F5F6;
       --surface: #FFFFFF;
       --surface-subtle: #F9FAFB;
       --obsidian: #111111;
-      --ink: #111111;
-      --ink-secondary: #525866;
-      --ink-muted: #6B7280;
+      --ink: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
       --hairline: #E2E5E9;
       --hairline-strong: #CBD0D6;
 
@@ -32,7 +32,8 @@
       --text-green-bg: #ECFDF5;
       --danger: #B91C1C;
 
-      --font-sans: 'Bahnschrift', 'Barlow', 'DIN Alternate', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Bahnschrift', 'Barlow', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
       --radius: 4px;
@@ -54,10 +55,10 @@
     }
 
     body {
-      font-family: var(--font-sans);
+      font-family: var(--font-body);
       background-color: var(--canvas);
       color: var(--ink);
-      line-height: 1.62;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
@@ -75,12 +76,12 @@
       color: inherit;
     }
 
-    .mono {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
+    h1, h2, h3, .display {
+      font-family: var(--font-display);
     }
 
-    .num {
+    .mono, .num {
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
@@ -92,13 +93,13 @@
     }
 
     /* ==========================================================================
-       1. Sticky Minimal Architectural Header
+       1. Sticky Minimal Architectural Header (Zero Wrapping at Any Width)
        ========================================================================== */
     .site-header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(244, 245, 246, 0.94);
+      background: rgba(244, 245, 246, 0.96);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--hairline);
@@ -109,7 +110,8 @@
       align-items: center;
       justify-content: space-between;
       height: 64px;
-      gap: 20px;
+      gap: 16px;
+      flex-wrap: nowrap;
     }
 
     .brand-link {
@@ -120,7 +122,7 @@
     }
 
     .brand-img {
-      height: 30px;
+      height: 28px;
       width: auto;
       display: block;
     }
@@ -128,7 +130,8 @@
     .brand-svg-fallback {
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
+      flex-shrink: 0;
     }
 
     .brand-svg-fallback.show {
@@ -139,6 +142,8 @@
       display: flex;
       align-items: center;
       gap: 24px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
     }
 
     .site-nav a {
@@ -149,6 +154,8 @@
       letter-spacing: 0.06em;
       color: var(--ink-secondary);
       padding: 6px 0;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: color 0.15s ease;
     }
 
@@ -160,7 +167,9 @@
       color: var(--obsidian);
       border: 1px solid var(--obsidian);
       border-radius: var(--radius-sm);
-      padding: 6px 12px;
+      padding: 7px 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.15s ease, color 0.15s ease;
     }
 
@@ -170,12 +179,12 @@
     }
 
     /* ==========================================================================
-       2. Main Two-Column Architectural Grid
+       2. Main Two-Column Architectural Layout
        ========================================================================== */
     .main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-      gap: 52px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(340px, 1fr);
+      gap: 48px;
       align-items: start;
       padding: 48px 0 80px;
     }
@@ -185,59 +194,49 @@
     }
 
     /* ==========================================================================
-       3. Hero & 4 Collapsible Architectural Drawers
+       3. Hero, Inline Footnotes & 4 Expandable Drawers
        ========================================================================== */
     .hero-block {
-      padding-bottom: 40px;
+      padding-bottom: 38px;
       border-bottom: 1px solid var(--hairline);
     }
 
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-green);
-      margin-bottom: 14px;
-    }
-
-    .eyebrow-bar {
-      width: 14px;
-      height: 2px;
-      background: var(--signal-green);
-      display: inline-block;
+      margin-bottom: 12px;
     }
 
     .hero-title {
-      font-size: clamp(1.45rem, 2.4vw, 2.15rem);
+      font-size: clamp(1.32rem, 3.1vw, 2.55rem);
       font-weight: 700;
       letter-spacing: -0.02em;
-      line-height: 1.15;
+      line-height: 1.12;
       color: var(--obsidian);
       white-space: nowrap;
       margin-bottom: 20px;
     }
 
     .prose p {
-      font-size: 16px;
+      font-size: 15.5px;
       line-height: 1.68;
       color: var(--ink-secondary);
       margin-bottom: 15px;
-      max-width: 62ch;
+      max-width: 64ch;
     }
 
     .prose strong {
-      color: var(--obsidian);
+      color: var(--ink);
       font-weight: 600;
     }
 
     .prose code {
       font-family: var(--font-mono);
-      font-size: 0.85em;
+      font-size: 0.86em;
       background: var(--surface);
       border: 1px solid var(--hairline);
       padding: 1px 5px;
@@ -245,20 +244,48 @@
       color: var(--obsidian);
     }
 
-    .fn-ref {
+    /* Clickable superscript footnotes */
+    .fn-btn {
+      border: none;
+      padding: 0 3px;
       font-family: var(--font-mono);
       font-size: 0.72em;
       font-weight: 600;
+      vertical-align: super;
       color: var(--text-green);
-      padding: 0 2px;
-      text-decoration: none;
+      line-height: 1;
     }
 
-    .fn-ref:hover {
+    .fn-btn:hover {
       text-decoration: underline;
     }
 
-    /* 4 Flat 1px-Bordered Collapsible Drawers */
+    .inline-fn-box {
+      display: none;
+      margin: -4px 0 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-left: 2px solid var(--text-green);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+    }
+
+    .inline-fn-box.open {
+      display: block;
+    }
+
+    .inline-fn-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-green);
+      margin-right: 6px;
+    }
+
+    /* 4 Compact Expandable Drawers */
     .drawer-list {
       margin-top: 24px;
       border: 1px solid var(--hairline);
@@ -279,7 +306,8 @@
       justify-content: space-between;
       gap: 12px;
       text-align: left;
-      font-size: 14.5px;
+      font-family: var(--font-display);
+      font-size: 15px;
       font-weight: 600;
       color: var(--obsidian);
       transition: background-color 0.12s ease;
@@ -291,7 +319,7 @@
 
     .drawer-icon {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-green);
       font-weight: 600;
       flex-shrink: 0;
@@ -299,8 +327,8 @@
 
     .drawer-body {
       display: none;
-      padding: 0 16px 14px;
-      font-size: 14.5px;
+      padding: 12px 16px 14px;
+      font-size: 14px;
       line-height: 1.62;
       color: var(--ink-secondary);
       border-top: 1px solid var(--hairline);
@@ -309,22 +337,26 @@
 
     .drawer-body.open {
       display: block;
-      padding-top: 12px;
     }
 
     /* ==========================================================================
-       4. Editorial Sections (01 - 05) & Footnotes
+       4. Editorial Sections (01 - 05)
        ========================================================================== */
     .doc-section {
-      padding: 44px 0;
+      padding: 42px 0;
       border-bottom: 1px solid var(--hairline);
+    }
+
+    .doc-section:last-of-type {
+      border-bottom: none;
+      padding-bottom: 20px;
     }
 
     .sec-head {
       display: flex;
       align-items: baseline;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .sec-num {
@@ -336,7 +368,7 @@
     }
 
     .doc-section h2 {
-      font-size: clamp(1.35rem, 2vw, 1.65rem);
+      font-size: clamp(1.35rem, 2.1vw, 1.7rem);
       font-weight: 700;
       letter-spacing: -0.015em;
       line-height: 1.2;
@@ -347,7 +379,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
-      margin-top: 20px;
+      margin-top: 18px;
     }
 
     .spec-item {
@@ -372,24 +404,25 @@
     }
 
     .spec-title {
-      font-size: 14.5px;
+      font-family: var(--font-display);
+      font-size: 15px;
       font-weight: 700;
       color: var(--obsidian);
     }
 
     .spec-item p {
-      font-size: 13.8px;
+      font-size: 13.5px;
       line-height: 1.56;
       color: var(--ink-secondary);
       margin: 0;
     }
 
-    /* Section 03: 3-Step Flow + Collapsible JSON Specimen */
+    /* Section 02: 3-Step Flow + Collapsible JSON Specimen */
     .flow-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin: 20px 0 18px;
+      margin: 18px 0 18px;
     }
 
     .flow-step {
@@ -411,7 +444,7 @@
       font-size: 13.5px;
       font-weight: 600;
       color: var(--obsidian);
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
     .code-specimen {
@@ -432,7 +465,7 @@
       border-bottom: 1px solid #2A2D31;
       font-family: var(--font-mono);
       font-size: 11.5px;
-      color: #9CA3AF;
+      color: #A1A1AA;
       flex-wrap: wrap;
     }
 
@@ -445,10 +478,11 @@
       font-family: var(--font-mono);
       font-size: 11px;
       padding: 4px 10px;
-      border: 1px solid #374151;
+      border: 1px solid #3F3F46;
       border-radius: var(--radius-sm);
-      color: #F3F4F6;
+      color: #F4F4F5;
       background: #111111;
+      white-space: nowrap;
       transition: border-color 0.15s ease, color 0.15s ease;
     }
 
@@ -464,7 +498,7 @@
       font-family: var(--font-mono);
       font-size: 12px;
       line-height: 1.65;
-      color: #E5E7EB;
+      color: #E4E4E7;
     }
 
     .code-pre.open {
@@ -472,10 +506,10 @@
     }
 
     .jk { color: var(--signal-green); }
-    .js { color: #D1D5DB; }
+    .js { color: #D4D4D8; }
     .jn { color: #93C5FD; }
 
-    /* Section 04: Benchmark Table */
+    /* Section 04: Architecture Comparison Table */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -488,8 +522,8 @@
     .eng-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 520px;
-      font-size: 14px;
+      min-width: 580px;
+      font-size: 13.5px;
       text-align: left;
     }
 
@@ -502,7 +536,7 @@
 
     .eng-table thead th {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -513,7 +547,7 @@
 
     .eng-table thead th.col-x {
       color: var(--obsidian);
-      border-bottom: 2px solid var(--signal-green);
+      border-bottom: 2px solid var(--text-green);
     }
 
     .eng-table tbody tr:last-child td {
@@ -523,22 +557,24 @@
     .eng-table td:first-child {
       font-weight: 600;
       color: var(--obsidian);
-      width: 28%;
+      width: 22%;
     }
 
     .eng-table td.col-x {
       color: var(--obsidian);
       font-weight: 600;
-      background: rgba(74, 222, 128, 0.05);
+      background: rgba(21, 128, 61, 0.04);
+      width: 28%;
     }
 
     .eng-table td.col-muted {
       color: var(--ink-secondary);
+      width: 25%;
     }
 
-    /* Section 05: Early Access Form */
+    /* Section 05: Early Access Enquiry Form */
     .form-panel {
-      margin-top: 20px;
+      margin-top: 18px;
       background: var(--surface);
       border: 1px solid var(--hairline-strong);
       border-radius: var(--radius);
@@ -568,6 +604,7 @@
     }
 
     .field input,
+    .field select,
     .field textarea {
       width: 100%;
       padding: 9px 11px;
@@ -575,12 +612,13 @@
       border-radius: var(--radius-sm);
       background: var(--surface-subtle);
       color: var(--obsidian);
-      font-family: var(--font-sans);
-      font-size: 14.5px;
+      font-family: var(--font-body);
+      font-size: 14px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .field input:focus,
+    .field select:focus,
     .field textarea:focus {
       outline: none;
       border-color: var(--obsidian);
@@ -601,13 +639,15 @@
       color: #FFFFFF;
       border: 1px solid var(--obsidian);
       border-radius: var(--radius-sm);
-      font-size: 14px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
       font-weight: 600;
+      letter-spacing: 0.02em;
       transition: background-color 0.15s ease;
     }
 
     .form-submit:hover {
-      background: #232629;
+      background: #27272A;
     }
 
     .form-submit:disabled {
@@ -637,43 +677,10 @@
       color: var(--danger);
     }
 
-    /* Compact Footnotes */
-    .footnotes {
-      padding-top: 32px;
-      font-size: 13.5px;
-      color: var(--ink-muted);
-    }
-
-    .footnotes-title {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-secondary);
-      margin-bottom: 10px;
-    }
-
-    .footnotes ol {
-      padding-left: 18px;
-    }
-
-    .footnotes li {
-      margin-bottom: 8px;
-      line-height: 1.55;
-    }
-
-    .fn-back {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-green);
-      margin-left: 4px;
-    }
-
     /* Footer */
     .site-footer {
       border-top: 1px solid var(--hairline);
-      padding: 26px 0 40px;
+      padding: 24px 0 36px;
       font-family: var(--font-mono);
       font-size: 11.5px;
       color: var(--ink-muted);
@@ -683,12 +690,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 12px;
     }
 
     /* ==========================================================================
-       5. Right Column: Sticky Interactive Feasibility Specimen Panel
+       5. Right Column: Sticky Interactive Feasibility Specimen
        ========================================================================== */
     .specimen-col {
       position: sticky;
@@ -703,7 +709,6 @@
       overflow: hidden;
     }
 
-    /* Top Obsidian Strip */
     .spec-header {
       background: var(--obsidian);
       color: #FFFFFF;
@@ -713,24 +718,19 @@
       justify-content: space-between;
       gap: 10px;
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10.5px;
     }
 
     .spec-header-left {
-      color: var(--signal-green);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-    }
-
-    .spec-header-right {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      color: #E5E7EB;
+      color: #F4F4F5;
       font-weight: 500;
       letter-spacing: 0.03em;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .status-dot {
@@ -741,7 +741,37 @@
       flex-shrink: 0;
     }
 
-    /* Interactive Segmented Toggle Controls */
+    .spec-header-pill {
+      color: var(--signal-green);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* DM Live Mode Banner */
+    .dm-banner {
+      display: none;
+      padding: 8px 16px;
+      background: #18181B;
+      border-top: 1px solid #27272A;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #E4E4E7;
+    }
+
+    .dm-banner.open {
+      display: block;
+    }
+
+    .dm-banner-top {
+      color: var(--signal-green);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    /* Interactive Controls */
     .spec-controls {
       padding: 14px 16px;
       background: var(--surface-subtle);
@@ -782,6 +812,7 @@
       font-size: 11px;
       font-weight: 500;
       color: var(--ink-secondary);
+      white-space: nowrap;
       transition: background-color 0.12s ease, color 0.12s ease;
     }
 
@@ -917,7 +948,7 @@
     }
 
     .rlv-solve-btn:hover {
-      background: #232629;
+      background: #27272A;
     }
 
     .rlv-solve-btn:disabled {
@@ -1036,28 +1067,31 @@
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .container {
         padding: 0 18px;
       }
 
-      .site-nav {
-        gap: 14px;
+      .header-inner {
+        height: 58px;
       }
 
-      .site-nav a.hide-sm {
+      .brand-img {
+        height: 24px;
+      }
+
+      /* Hide secondary nav links on mobile so only logo + single-line Early Access remain */
+      .site-nav a.nav-secondary {
         display: none;
+      }
+
+      .site-nav a.nav-cta {
+        padding: 6px 12px;
+        font-size: 11px;
       }
 
       .form-row-2 {
         grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 440px) {
-      .hero-title {
-        font-size: 1.38rem;
-        white-space: normal;
       }
     }
   </style>
@@ -1073,26 +1107,25 @@
         <img
           src="xfeaso-header.png"
           alt="xFEASO"
-          height="30"
+          height="28"
           class="brand-img"
           onerror="this.style.display='none'; document.getElementById('brand-fallback').classList.add('show');"
         />
         <!-- Crisp inline SVG fallback matching the xFEASO logo -->
         <span id="brand-fallback" class="brand-svg-fallback" aria-hidden="true">
-          <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none">
             <rect width="64" height="64" rx="12" fill="#111111"/>
             <text x="11" y="45" fill="#4ADE80" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="34">x</text>
             <text x="31" y="45" fill="#FFFFFF" font-family="Bahnschrift, Barlow, sans-serif" font-weight="700" font-size="38">F</text>
           </svg>
-          <span style="font-size:21px; font-weight:700; letter-spacing:0.02em; color:#111111;">xFEASO</span>
+          <span style="font-family:var(--font-display); font-size:20px; font-weight:700; letter-spacing:0.02em; color:#111111;">xFEASO</span>
         </span>
       </a>
 
       <nav class="site-nav" aria-label="Primary">
-        <a href="#overview" class="hide-sm">Overview</a>
-        <a href="#engine">Engine</a>
-        <a href="#schema">AI Schema</a>
-        <a href="#benchmark" class="hide-sm">Benchmark</a>
+        <a href="#engine" class="nav-secondary">Engine</a>
+        <a href="#schema" class="nav-secondary">AI Schema</a>
+        <a href="#compare" class="nav-secondary">Compare</a>
         <a href="#access" class="nav-cta">Early Access</a>
       </nav>
     </div>
@@ -1104,29 +1137,36 @@
   <main class="container main-grid">
 
     <!-- ======================================================================
-         LEFT COLUMN: Narrative & Documentation
+         LEFT COLUMN: Editorial Narrative & Documentation
          ====================================================================== -->
     <div class="editorial-col">
 
       <!-- EDIT YOUR OWN COPY BELOW -->
-      <section id="overview" class="hero-block" data-section="01">
-        <div class="eyebrow">
-          <span class="eyebrow-bar" aria-hidden="true"></span>
-          <span>AUSTRALIAN LAND SUBDIVISION FEASIBILITY</span>
-        </div>
+      <section class="hero-block" data-section="01">
+        <div class="eyebrow">- AUSTRALIAN LAND SUBDIVISION FEASIBILITY</div>
 
         <h1 class="hero-title">Native Excel Cashflow Engine</h1>
 
         <div class="prose">
           <p>
-            <strong>xFEASO</strong> is a fast, transparent residential land subdivision feasibility model built natively in Microsoft Excel. It pairs a zero-VBA workbook with a lightweight Office.js sidebar and an open JSON deal schema, designed for projects from 20-lot infill sites up to 5,000-lot masterplanned communities.<a href="#fn-1" id="ref-1" class="fn-ref">1</a>
+            <strong>xFEASO</strong> is a fast, glass-box residential land subdivision feasibility model built natively in Microsoft Excel. It pairs a zero-VBA workbook with a lightweight Office.js sidebar and an open JSON deal schema (v1.3), engineered for projects from 20-lot infill sites up to 5,000-lot masterplanned communities.<button type="button" class="fn-btn" data-fn="fn-1" aria-expanded="false">1</button>
           </p>
+          <div id="fn-1" class="inline-fn-box">
+            <span class="inline-fn-tag">[1]</span> Template v30 expands the granular <code>Lots</code> register to 5,000 rows while maintaining sub-second recalculation in desktop Excel.
+          </div>
+
           <p>
-            Every formula stays visible and auditable inside standard Excel cells.<a href="#fn-2" id="ref-2" class="fn-ref">2</a> There are no local desktop installs, no macro-blocked <code>.xlsm</code> files, and no 150 MB legacy exports when you need to test a land offer, update a QS cost plan, or brief a credit committee.<a href="#fn-3" id="ref-3" class="fn-ref">3</a>
+            Every formula stays visible and auditable inside standard Excel cells.<button type="button" class="fn-btn" data-fn="fn-2" aria-expanded="false">2</button> There are no local desktop installs, no macro-blocked <code>.xlsm</code> files, and no 150 MB legacy exports when you need to test a land offer, update a QS cost plan, or brief a credit committee.<button type="button" class="fn-btn" data-fn="fn-3" aria-expanded="false">3</button>
           </p>
+          <div id="fn-2" class="inline-fn-box">
+            <span class="inline-fn-tag">[2]</span> No <code>veryHidden</code> calculation tabs are used. Every line in <code>Calc</code>, <code>Funding</code>, <code>Cashflow</code>, and <code>Loans</code> is directly traceable.
+          </div>
+          <div id="fn-3" class="inline-fn-box">
+            <span class="inline-fn-tag">[3]</span> A typical multi-stage legacy desktop export expands to 100+ MB of raw XML, whereas the equivalent xFEASO Deal JSON (v1.3) is roughly 35 KB.
+          </div>
         </div>
 
-        <!-- 4 Flat 1px-Bordered Collapsible Drawers -->
+        <!-- 4 Compact Expandable Drawers -->
         <div class="drawer-list" role="region" aria-label="Quick Overview">
           <div class="drawer-item">
             <button type="button" class="drawer-trigger" aria-expanded="false">
@@ -1154,7 +1194,7 @@
               <span class="drawer-icon">+</span>
             </button>
             <div class="drawer-body">
-              Export your project to a compact ~35 KB Deal JSON (v1.3) file, hand it to Gemini or Claude alongside a QS Opinion of Probable Cost PDF or lender term sheet, and re-import the updated JSON through the sidebar with a pre-import variance diff.
+              Export your project to a compact Deal JSON (v1.3) file, hand it to any LLM alongside a QS Opinion of Probable Cost PDF or lender term sheet, and re-import the updated JSON through the sidebar with a pre-import variance diff.
             </div>
           </div>
 
@@ -1164,155 +1204,127 @@
               <span class="drawer-icon">+</span>
             </button>
             <div class="drawer-body">
-              Built in Australia by active residential land development practitioners who got tired of bolting 15 custom tabs onto slow legacy desktop software just to model real stage-level funding, Margin Scheme GST, and statutory charges.
+              Built in Australia by active residential land development practitioners who wanted a fast, transparent Excel engine that handles real stage-level funding, Margin Scheme GST, and statutory charges without bolting custom tabs onto slow legacy software.
             </div>
           </div>
         </div>
       </section>
 
       <!-- EDIT YOUR OWN COPY BELOW -->
-      <section class="doc-section prose" data-section="01">
+      <section id="engine" class="doc-section prose" data-section="01">
         <div class="sec-head">
           <span class="sec-num">01 /</span>
-          <h2>Built for Australian Land</h2>
+          <h2>The Calculation Engine</h2>
         </div>
         <p>
-          Legacy desktop feasibility packages often force Australian development teams to bypass the core engine and bolt on custom tabs for real-world land mechanics. xFEASO models those mechanics natively from day one.
+          Legacy desktop packages often force Australian development teams to bypass the core engine and bolt on custom tabs for real-world land mechanics. xFEASO models those mechanics natively from day one.
         </p>
 
         <div class="spec-grid">
           <div class="spec-item">
             <div class="spec-item-head">
               <span class="spec-idx">1.1</span>
-              <span class="spec-title">Multi-Stage &amp; Superlots</span>
+              <span class="spec-title">50 Stages + 50 Superlots</span>
             </div>
-            <p>Up to 50 residential stages and 50 independent superlots (childcare, medium density, commercial pads) with dual per-lot and per-m2 pricing.</p>
+            <p>Multi-stage residential cashflow with 50 stages and 50 independent superlots, instant 120m or 240m monthly horizons, and 20-year escalation curves.</p>
           </div>
 
           <div class="spec-item">
             <div class="spec-item-head">
               <span class="spec-idx">1.2</span>
-              <span class="spec-title">8-State Statutory Scales</span>
+              <span class="spec-title">Simple &amp; Complex Land / GST</span>
             </div>
-            <p>Progressive Transfer Duty and Land Tax tables across QLD, VIC, NSW, WA, SA, TAS, ACT and NT, plus multi-parcel aggregation toggles.</p>
+            <p>Single or multi-parcel acquisition with per-parcel GST treatment (Margin Scheme, Full GST, Going Concern), cost-base allocation, and per-line GST flags.</p>
           </div>
 
           <div class="spec-item">
             <div class="spec-item-head">
               <span class="spec-idx">1.3</span>
-              <span class="spec-title">GST Margin Scheme &amp; Offsets</span>
+              <span class="spec-title">8-State Statutory Scales</span>
             </div>
-            <p>Per-parcel GST treatment, Margin Scheme cost-base allocation, per-line GST flags, trunk infrastructure credits, and council maintenance bonds.</p>
+            <p>Progressive Transfer Duty and Land Tax tables across QLD, NSW, VIC, WA, SA, TAS, ACT, and NT, plus multi-parcel aggregation toggles and council bonds.</p>
           </div>
 
           <div class="spec-item">
             <div class="spec-item-head">
               <span class="spec-idx">1.4</span>
-              <span class="spec-title">Stage-Level LVR / LCR Debt</span>
+              <span class="spec-title">20-Facility Debt Engine &amp; Live DM</span>
             </div>
-            <p>Up to 20 facilities (Land, Stage Construction, Corporate) with monthly BBSY curve, Lower of LCR/LVR sizing, head-loan refinancing, and QPS hurdles.</p>
+            <p>Land, stage construction, and corporate facilities with monthly BBSY curve, LCR/LVR sizing, QPS triggers, head-loan refinance, and single-toggle DF-to-DM mode.</p>
           </div>
         </div>
       </section>
 
       <!-- EDIT YOUR OWN COPY BELOW -->
-      <section id="engine" class="doc-section prose" data-section="02">
+      <section id="schema" class="doc-section prose" data-section="02">
         <div class="sec-head">
           <span class="sec-num">02 /</span>
-          <h2>Zero-VBA Office.js Sidebar</h2>
-        </div>
-        <p>
-          Instead of brittle VBA macros that trigger corporate IT warnings, xFEASO uses a static Office.js taskpane to automate repetitive workbook tasks while keeping the spreadsheet pure <code>.xlsx</code>.
-        </p>
-
-        <div class="spec-grid">
-          <div class="spec-item">
-            <div class="spec-item-head">
-              <span class="spec-idx">2.1</span>
-              <span class="spec-title">Instant 120m / 240m Horizon</span>
-            </div>
-            <p>Switch between 10-year and 20-year monthly horizons in one click, automatically managing column visibility and 20-year escalation curves.</p>
-          </div>
-
-          <div class="spec-item">
-            <div class="spec-item-head">
-              <span class="spec-idx">2.2</span>
-              <span class="spec-title">DF to DM Continuity</span>
-            </div>
-            <p>Toggle from Feasibility (DF) to Live Delivery (DM) inside the same workbook: lock Original and PM Budgets, import GL actuals, and track Cost to Complete.</p>
-          </div>
-
-          <div class="spec-item">
-            <div class="spec-item-head">
-              <span class="spec-idx">2.3</span>
-              <span class="spec-title">5,000-Lot Schedule Capacity</span>
-            </div>
-            <p>Granular lot register with live stage sync, Row-8 dropdown filtering, and a one-click toggle to tie Revenue averages directly to individual lots.</p>
-          </div>
-
-          <div class="spec-item">
-            <div class="spec-item-head">
-              <span class="spec-idx">2.4</span>
-              <span class="spec-title">Built-In Secant RLV Solver</span>
-            </div>
-            <p>Converges on your target Development Margin Residual Land Value in 4 iterations without Excel Goal Seek dialogs or manual trial and error.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- EDIT YOUR OWN COPY BELOW -->
-      <section id="schema" class="doc-section prose" data-section="03">
-        <div class="sec-head">
-          <span class="sec-num">03 /</span>
           <h2>AI-Native Deal JSON (v1.3)</h2>
         </div>
         <p>
-          AI models struggle to edit bloated 100 MB Excel XML workbooks directly, but they are fast and accurate with clean, schema-validated JSON. xFEASO separates your deal inputs into a documented ~35 KB JSON file so you can update costs, lot pricing, or debt terms in seconds.
+          LLMs struggle to edit bloated 100 MB Excel XML files directly, but they are fast and accurate with clean, schema-validated JSON. xFEASO isolates all deal inputs into a documented JSON file so you can update costs, lot pricing, or debt terms in seconds.
         </p>
 
         <div class="flow-strip">
           <div class="flow-step">
             <div class="flow-step-num">01 / EXPORT</div>
-            <div class="flow-step-lbl">Export Deal JSON</div>
+            <div class="flow-step-lbl">Export lightweight Deal JSON from Excel</div>
           </div>
           <div class="flow-step">
             <div class="flow-step-num">02 / UPDATE</div>
-            <div class="flow-step-lbl">Update with AI from QS OPC / Term Sheet</div>
+            <div class="flow-step-lbl">Update from QS OPC or term sheet with any LLM</div>
           </div>
           <div class="flow-step">
             <div class="flow-step-num">03 / IMPORT</div>
-            <div class="flow-step-lbl">Re-import Cleanly into Excel</div>
+            <div class="flow-step-lbl">Review pre-import diff &amp; hydrate back into Excel</div>
           </div>
         </div>
 
         <div class="code-specimen">
           <div class="code-specimen-bar">
-            <span>North_Shore_Tranche_2_Deal.json &middot; Schema v1.3</span>
+            <span>Oakridge_Park_Estate_Sample_Deal.json | Schema v1.3</span>
             <div class="code-specimen-actions">
               <button type="button" class="code-btn" id="btn-copy-json">Copy JSON</button>
               <button type="button" class="code-btn" id="btn-toggle-json" aria-expanded="false">Expand</button>
             </div>
           </div>
           <pre class="code-pre" id="code-pre"><code>{
-  <span class="jk">"meta"</span>: { <span class="jk">"schema_version"</span>: <span class="js">"1.3"</span>, <span class="jk">"source_workbook"</span>: <span class="js">"AU_Land_Feaso_Template_v30.xlsx"</span> },
+  <span class="jk">"meta"</span>: {
+    <span class="jk">"schema_version"</span>: <span class="js">"1.3"</span>,
+    <span class="jk">"source_workbook"</span>: <span class="js">"xFEASO_Template_v30.xlsx"</span>
+  },
   <span class="jk">"setup"</span>: {
-    <span class="jk">"project_name"</span>: <span class="js">"North Shore - Tranche 2"</span>,
+    <span class="jk">"project_name"</span>: <span class="js">"Oakridge Park Estate (Sample)"</span>,
+    <span class="jk">"project_ref"</span>: <span class="js">"SAMPLE-001"</span>,
     <span class="jk">"state"</span>: <span class="js">"QLD"</span>,
-    <span class="jk">"horizon_months"</span>: <span class="jn">240</span>,
+    <span class="jk">"site_area_ha"</span>: <span class="jn">22.0</span>,
+    <span class="jk">"nda_ha"</span>: <span class="jn">13.5</span>,
+    <span class="jk">"horizon_months"</span>: <span class="jn">120</span>,
     <span class="jk">"gst_treatment"</span>: <span class="js">"Margin Scheme"</span>,
-    <span class="jk">"num_stages"</span>: <span class="jn">8</span>
+    <span class="jk">"num_stages"</span>: <span class="jn">6</span>,
+    <span class="jk">"stages"</span>: [
+      { <span class="jk">"idx"</span>: <span class="jn">1</span>, <span class="jk">"name"</span>: <span class="js">"Stage 1"</span>, <span class="jk">"lots"</span>: <span class="jn">40</span> },
+      { <span class="jk">"idx"</span>: <span class="jn">2</span>, <span class="jk">"name"</span>: <span class="js">"Stage 2"</span>, <span class="jk">"lots"</span>: <span class="jn">40</span> },
+      { <span class="jk">"idx"</span>: <span class="jn">3</span>, <span class="jk">"name"</span>: <span class="js">"Stage 3"</span>, <span class="jk">"lots"</span>: <span class="jn">40</span> },
+      { <span class="jk">"idx"</span>: <span class="jn">4</span>, <span class="jk">"name"</span>: <span class="js">"Stage 4"</span>, <span class="jk">"lots"</span>: <span class="jn">40</span> },
+      { <span class="jk">"idx"</span>: <span class="jn">5</span>, <span class="jk">"name"</span>: <span class="js">"Stage 5"</span>, <span class="jk">"lots"</span>: <span class="jn">40</span> },
+      { <span class="jk">"idx"</span>: <span class="jn">6</span>, <span class="jk">"name"</span>: <span class="js">"Stage 6"</span>, <span class="jk">"lots"</span>: <span class="jn">40</span> }
+    ]
   },
   <span class="jk">"costs"</span>: {
-    <span class="jk">"land_price_inc_gst"</span>: <span class="jn">32190000</span>,
-    <span class="jk">"selectors"</span>: { <span class="jk">"prof_g"</span>: <span class="jn">12</span>, <span class="jk">"prof_r"</span>: <span class="jn">8</span>, <span class="jk">"civil_g"</span>: <span class="jn">17</span>, <span class="jk">"civil_r"</span>: <span class="jn">2</span>, <span class="jk">"stat_r"</span>: <span class="jn">11</span> },
-    <span class="jk">"gst_basis"</span>: { <span class="jk">"land"</span>: <span class="js">"Ex GST"</span>, <span class="jk">"prof"</span>: <span class="js">"Ex GST"</span>, <span class="jk">"civil"</span>: <span class="js">"Ex GST"</span>, <span class="jk">"stat"</span>: <span class="js">"Ex GST"</span> }
-  },
-  <span class="jk">"loans"</span>: {
-    <span class="jk">"num_loans"</span>: <span class="jn">9</span>,
-    <span class="jk">"default_base_rate"</span>: <span class="jn">0.0435</span>,
-    <span class="jk">"facilities"</span>: [
-      { <span class="jk">"idx"</span>: <span class="jn">1</span>, <span class="jk">"name"</span>: <span class="js">"Land Facility"</span>, <span class="jk">"limit_test"</span>: <span class="js">"LVR only"</span>, <span class="jk">"lvr"</span>: <span class="jn">0.50</span> },
-      { <span class="jk">"idx"</span>: <span class="jn">2</span>, <span class="jk">"name"</span>: <span class="js">"Stage 9A Construction"</span>, <span class="jk">"limit_test"</span>: <span class="js">"Lower of LCR and LVR"</span>, <span class="jk">"lcr"</span>: <span class="jn">0.70</span>, <span class="jk">"lvr"</span>: <span class="jn">0.65</span> }
+    <span class="jk">"land_price_inc_gst"</span>: <span class="jn">16000000</span>,
+    <span class="jk">"gst_basis"</span>: { <span class="jk">"land"</span>: <span class="js">"Ex GST"</span>, <span class="jk">"prof"</span>: <span class="js">"Ex GST"</span>, <span class="jk">"civil"</span>: <span class="js">"Ex GST"</span>, <span class="jk">"stat"</span>: <span class="js">"Ex GST"</span> },
+    <span class="jk">"land_tranches"</span>: [
+      { <span class="jk">"idx"</span>: <span class="jn">1</span>, <span class="jk">"gl"</span>: <span class="js">"14100 - Deposits on purchase"</span>, <span class="jk">"pct"</span>: <span class="jn">0.10</span>, <span class="jk">"amt"</span>: <span class="jn">1600000</span>, <span class="jk">"month"</span>: <span class="jn">1</span> }
+    ],
+    <span class="jk">"prof_rows"</span>: [
+      { <span class="jk">"idx"</span>: <span class="jn">1</span>, <span class="jk">"gl"</span>: <span class="js">"50008 - Engineer - Civil"</span>, <span class="jk">"qty_basis"</span>: <span class="js">"Per Lot"</span>, <span class="jk">"qty"</span>: <span class="js">"=IF($T{R}>0,INDEX(Rev_StgLots,$T{R}),Rev_TotLots)"</span>, <span class="jk">"amt"</span>: <span class="jn">6500</span> }
+    ],
+    <span class="jk">"civil_rows"</span>: [
+      { <span class="jk">"idx"</span>: <span class="jn">1</span>, <span class="jk">"gl"</span>: <span class="js">"50601 - Civil Works"</span>, <span class="jk">"qty_basis"</span>: <span class="js">"Per Lot"</span>, <span class="jk">"qty"</span>: <span class="js">"=IF($T{R}>0,INDEX(Rev_StgLots,$T{R}),Rev_TotLots)"</span>, <span class="jk">"amt"</span>: <span class="jn">78000</span> }
+    ],
+    <span class="jk">"stat_rows"</span>: [
+      { <span class="jk">"idx"</span>: <span class="jn">1</span>, <span class="jk">"gl"</span>: <span class="js">"50502 - Development Infrastructure Levy"</span>, <span class="jk">"qty_basis"</span>: <span class="js">"Per Lot"</span>, <span class="jk">"qty"</span>: <span class="js">"=IF($T{R}>0,INDEX(Rev_StgLots,$T{R}),Rev_TotLots)"</span>, <span class="jk">"amt"</span>: <span class="jn">32000</span> }
     ]
   }
 }</code></pre>
@@ -1320,13 +1332,58 @@
       </section>
 
       <!-- EDIT YOUR OWN COPY BELOW -->
-      <section id="benchmark" class="doc-section prose" data-section="04">
+      <section id="credit" class="doc-section prose" data-section="03">
         <div class="sec-head">
-          <span class="sec-num">04 /</span>
-          <h2>Benchmark vs Legacy Software</h2>
+          <span class="sec-num">03 /</span>
+          <h2>Built for Credit Committees</h2>
         </div>
         <p>
-          How xFEASO compares against traditional desktop feasibility packages on a multi-stage Australian residential subdivision.
+          When you send a feasibility to a financier, valuer, or JV partner, they should be able to open it in standard Excel and verify every assumption immediately. xFEASO removes black-box friction and vendor lock-in.
+        </p>
+
+        <div class="spec-grid">
+          <div class="spec-item">
+            <div class="spec-item-head">
+              <span class="spec-idx">3.1</span>
+              <span class="spec-title">Instant Auditability</span>
+            </div>
+            <p>100% native Excel formulas with clear input/calculation separation and zero compiled DLLs or hidden proprietary logic.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-item-head">
+              <span class="spec-idx">3.2</span>
+              <span class="spec-title">10-Point Model Health Checks</span>
+            </div>
+            <p>Continuous integrity checks verify land tranches, debt repayment to $0, proceeds sweeps, equity reconciliation, and stage allocations.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-item-head">
+              <span class="spec-idx">3.3</span>
+              <span class="spec-title">Secant RLV Solver</span>
+            </div>
+            <p>Converges on your target Development Margin Residual Land Value in 4 iterations without Excel Goal Seek dialogs.</p>
+          </div>
+
+          <div class="spec-item">
+            <div class="spec-item-head">
+              <span class="spec-idx">3.4</span>
+              <span class="spec-title">Zero Vendor Lock-In</span>
+            </div>
+            <p>Your models live as standard <code>.xlsx</code> and <code>.json</code> files on your own SharePoint or drive. Anyone with Excel can open and inspect them.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDIT YOUR OWN COPY BELOW -->
+      <section id="compare" class="doc-section prose" data-section="04">
+        <div class="sec-head">
+          <span class="sec-num">04 /</span>
+          <h2>Architecture Comparison</h2>
+        </div>
+        <p>
+          How xFEASO compares against legacy desktop feasibility software and bespoke in-house spreadsheets on multi-stage Australian subdivisions.
         </p>
 
         <div class="table-wrap">
@@ -1334,40 +1391,41 @@
             <thead>
               <tr>
                 <th>Criteria</th>
-                <th class="col-x">xFEASO</th>
+                <th class="col-x">xFEASO (Native Excel + Office.js)</th>
                 <th>Legacy Desktop Software</th>
+                <th>Custom In-House Spreadsheets</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Calculation Speed</td>
-                <td class="col-x">Sub-second native Excel recalc</td>
-                <td class="col-muted">Slow multi-second lag on 50-stage exports</td>
+                <td>Auditability</td>
+                <td class="col-x">100% open native Excel formulas</td>
+                <td class="col-muted">Black-box engine; custom tabs bolted on</td>
+                <td class="col-muted">Open, but fragile and inconsistent</td>
               </tr>
               <tr>
-                <td>File Architecture</td>
-                <td class="col-x">Clean &lt; 3 MB .xlsx workbook</td>
-                <td class="col-muted">100+ MB raw XML with empty stage bloat</td>
+                <td>Speed &amp; File Size</td>
+                <td class="col-x">Sub-second recalc, &lt; 3 MB .xlsx</td>
+                <td class="col-muted">Multi-second lag, 100+ MB XML exports</td>
+                <td class="col-muted">Varies; often slows past 10 stages</td>
               </tr>
               <tr>
-                <td>VBA / Macro Risk</td>
-                <td class="col-x">Zero VBA (static Office.js sidebar)</td>
-                <td class="col-muted">COM add-ins and macro-enabled files</td>
+                <td>VBA / IT Security</td>
+                <td class="col-x">Zero VBA (static Office.js taskpane)</td>
+                <td class="col-muted">Local COM add-ins and macro files</td>
+                <td class="col-muted">Often relies on unsigned VBA macros</td>
               </tr>
               <tr>
-                <td>Financing Transparency</td>
-                <td class="col-x">20 glass-box LVR/LCR facilities</td>
-                <td class="col-muted">Rigid loan slots; custom tabs bolted on</td>
-              </tr>
-              <tr>
-                <td>AI Workflow</td>
+                <td>AI Integration</td>
                 <td class="col-x">Open Deal JSON (v1.3) + pre-import diff</td>
                 <td class="col-muted">None (unusable in AI context windows)</td>
+                <td class="col-muted">Manual copy-paste from PDFs</td>
               </tr>
               <tr>
                 <td>DF + DM Continuity</td>
-                <td class="col-x">Single toggle: Budgets + GL Actuals + CTC</td>
+                <td class="col-x">Single toggle: Budgets + Actuals + CTC</td>
                 <td class="col-muted">Separate DF and DM software licenses</td>
+                <td class="col-muted">Rebuilt manually after land settlement</td>
               </tr>
             </tbody>
           </table>
@@ -1381,7 +1439,7 @@
           <h2>Early Access</h2>
         </div>
         <p>
-          xFEASO is currently rolling out in early access to Australian land developers, development managers, and property advisory analysts. Leave your details below to request a walkthrough or test the template on a live project.
+          xFEASO is currently rolling out in early access to Australian land developers, development managers, and property advisory analysts. Leave your details below to request a walkthrough or test the template on a project.
         </p>
 
         <!-- Live Formspree Enquiry Form -->
@@ -1396,19 +1454,31 @@
                 <input id="in-name" name="name" type="text" placeholder="Your full name" required />
               </div>
               <div class="field">
-                <label for="in-email">Email *</label>
+                <label for="in-email">Work Email *</label>
                 <input id="in-email" name="email" type="email" placeholder="you@company.com.au" required />
               </div>
             </div>
 
-            <div class="field">
-              <label for="in-org">Organisation / Role</label>
-              <input id="in-org" name="organisation" type="text" placeholder="Development Manager, Advisory Analyst, etc." />
+            <div class="form-row-2">
+              <div class="field">
+                <label for="in-org">Company / Role</label>
+                <input id="in-org" name="company_role" type="text" placeholder="Development Manager, Analyst, etc." />
+              </div>
+              <div class="field">
+                <label for="in-scale">Typical Project Scale</label>
+                <select id="in-scale" name="project_scale">
+                  <option value="">Select scale (optional)</option>
+                  <option value="< 50 lots">&lt; 50 lots</option>
+                  <option value="50 - 250 lots">50 - 250 lots</option>
+                  <option value="250 - 1,000 lots">250 - 1,000 lots</option>
+                  <option value="1,000+ lots / MPC">1,000+ lots / MPC</option>
+                </select>
+              </div>
             </div>
 
             <div class="field">
-              <label for="in-notes">Notes / Portfolio Focus</label>
-              <textarea id="in-notes" name="notes" placeholder="States you operate in, typical lot counts, or what you want to test..."></textarea>
+              <label for="in-notes">Message / Notes</label>
+              <textarea id="in-notes" name="message" placeholder="States you operate in, current feasibility workflow, or what you want to test..."></textarea>
             </div>
 
             <button type="submit" class="form-submit" id="btn-submit">
@@ -1421,40 +1491,27 @@
         </div>
       </section>
 
-      <!-- Compact Footnotes -->
-      <section class="footnotes" aria-label="Footnotes">
-        <div class="footnotes-title">Footnotes</div>
-        <ol>
-          <li id="fn-1">
-            Template v30 expands the granular <code>Lots</code> register to 5,000 rows while keeping standard recalculation under one second on desktop Excel.
-            <a href="#ref-1" class="fn-back" aria-label="Back to reference 1">&#8617;</a>
-          </li>
-          <li id="fn-2">
-            No <code>veryHidden</code> calculation tabs are used. Every line in <code>Calc</code>, <code>Funding</code>, <code>Cashflow</code>, and <code>Loans</code> is directly auditable.
-            <a href="#ref-2" class="fn-back" aria-label="Back to reference 2">&#8617;</a>
-          </li>
-          <li id="fn-3">
-            A typical 50-stage, 480-period legacy desktop export expands to ~195 MB of raw XML, whereas the equivalent xFEASO Deal JSON (v1.3) is ~35 KB.
-            <a href="#ref-3" class="fn-back" aria-label="Back to reference 3">&#8617;</a>
-          </li>
-        </ol>
-      </section>
-
     </div>
 
     <!-- ======================================================================
-         RIGHT COLUMN: Sticky Interactive Feasibility Specimen Panel
+         RIGHT COLUMN: Sticky Interactive Feasibility Specimen
          ====================================================================== -->
     <aside class="specimen-col" aria-label="Interactive xFEASO Feasibility Specimen">
       <div class="specimen-card">
 
-        <!-- 1. Top Obsidian Header Strip -->
+        <!-- 1. Top Obsidian Instrument Bar -->
         <div class="spec-header">
-          <div class="spec-header-left" id="scroll-indicator">01 / OVERVIEW</div>
-          <div class="spec-header-right">
+          <div class="spec-header-left">
             <span class="status-dot" aria-hidden="true"></span>
-            <span>SPECIMEN: 2,581 LOTS</span>
+            <span>SPECIMEN / OAKRIDGE PARK (240 LOTS)</span>
           </div>
+          <div class="spec-header-pill" id="scroll-indicator">01 ENGINE</div>
+        </div>
+
+        <!-- DM Live Mode Status Banner -->
+        <div class="dm-banner" id="dm-banner">
+          <div class="dm-banner-top">LIVE DM - ACTUALS LOCKED</div>
+          <div>Cost to Date: $18.40M | Forecast Margin: +0.3% vs OB</div>
         </div>
 
         <!-- 2. Interactive Segmented Toggle Controls -->
@@ -1462,91 +1519,91 @@
           <div class="ctrl-row">
             <span class="ctrl-label">GST</span>
             <div class="seg-group" role="group" aria-label="GST Treatment">
-              <button type="button" class="seg-btn" data-ctrl="gst" data-val="full">Full GST</button>
-              <button type="button" class="seg-btn active" data-ctrl="gst" data-val="margin">Margin Scheme</button>
+              <button type="button" class="seg-btn active" data-ctrl="gst" data-val="full">Full GST</button>
+              <button type="button" class="seg-btn" data-ctrl="gst" data-val="margin">Margin Scheme</button>
             </div>
           </div>
 
           <div class="ctrl-row">
             <span class="ctrl-label">Horizon</span>
             <div class="seg-group" role="group" aria-label="Model Horizon">
-              <button type="button" class="seg-btn" data-ctrl="horizon" data-val="120">120m</button>
-              <button type="button" class="seg-btn active" data-ctrl="horizon" data-val="240">240m</button>
+              <button type="button" class="seg-btn active" data-ctrl="horizon" data-val="120">120m</button>
+              <button type="button" class="seg-btn" data-ctrl="horizon" data-val="240">240m</button>
             </div>
           </div>
 
           <div class="ctrl-row">
             <span class="ctrl-label">Mode</span>
             <div class="seg-group" role="group" aria-label="Project Mode">
-              <button type="button" class="seg-btn active" data-ctrl="mode" data-val="df">DF (Feasibility)</button>
-              <button type="button" class="seg-btn" data-ctrl="mode" data-val="dm">DM (Live)</button>
+              <button type="button" class="seg-btn active" data-ctrl="mode" data-val="df">DF</button>
+              <button type="button" class="seg-btn" data-ctrl="mode" data-val="dm">DM</button>
             </div>
           </div>
         </div>
 
-        <!-- 3. 2x2 KPI Telemetry Grid -->
+        <!-- 3. 2x2 Tabular KPI Grid -->
         <div class="kpi-grid">
           <div class="kpi-box">
             <div class="kpi-label">Net Dev Profit</div>
-            <div class="kpi-value num" id="m-profit">$184.2M</div>
+            <div class="kpi-value num" id="m-profit">$14.82M</div>
           </div>
 
           <div class="kpi-box">
             <div class="kpi-label">Dev Margin</div>
-            <div class="kpi-value accent num" id="m-margin">29.6%</div>
+            <div class="kpi-value accent num" id="m-margin">20.4%</div>
           </div>
 
           <div class="kpi-box">
             <div class="kpi-label">Equity IRR</div>
-            <div class="kpi-value num" id="m-irr">26.4%</div>
+            <div class="kpi-value num" id="m-irr">24.6%</div>
           </div>
 
           <div class="kpi-box">
             <div class="kpi-label">Peak Debt</div>
-            <div class="kpi-value num" id="m-debt">$48.2M</div>
+            <div class="kpi-value num" id="m-debt">$22.40M</div>
           </div>
         </div>
 
-        <!-- 4. Live SVG Chart: Cumulative Cashflow & Peak Debt -->
+        <!-- 4. Live Redrawing SVG Cumulative Cashflow & Peak Debt Curve -->
         <div class="chart-section">
           <div class="chart-meta">
             <span>CUMULATIVE CASHFLOW &amp; PEAK DEBT</span>
-            <strong id="chart-breakeven">Breakeven: M78</strong>
+            <strong id="chart-breakeven">Breakeven: M46</strong>
           </div>
 
-          <svg class="specimen-svg" viewBox="0 0 380 142" aria-label="Cumulative Cashflow and Peak Debt Chart">
+          <svg class="specimen-svg" viewBox="0 0 380 142" aria-label="Cumulative Cashflow and Peak Debt Curve">
             <!-- Horizontal gridlines -->
             <line x1="0" y1="22" x2="380" y2="22" stroke="#E2E5E9" stroke-width="1" />
             <line x1="0" y1="54" x2="380" y2="54" stroke="#E2E5E9" stroke-width="1" />
             <line x1="0" y1="118" x2="380" y2="118" stroke="#E2E5E9" stroke-width="1" />
 
-            <!-- Dashed $0 Axis -->
+            <!-- Dashed $0 Baseline -->
             <line x1="0" y1="86" x2="380" y2="86" stroke="#111111" stroke-width="1" stroke-dasharray="2 2" />
-            <text x="4" y="82" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6B7280">$0</text>
+            <text x="4" y="82" font-family="IBM Plex Mono, monospace" font-size="9" fill="#71717A">$0</text>
 
-            <!-- Negative & Positive Subtle Fills -->
-            <path id="svg-neg-area" d="" fill="rgba(17, 17, 17, 0.07)" />
+            <!-- Negative & Positive Area Fills -->
+            <path id="svg-neg-area" d="" fill="rgba(17, 17, 17, 0.08)" />
             <path id="svg-pos-area" d="" fill="rgba(21, 128, 61, 0.14)" />
 
             <!-- Cashflow Curve (#15803D) -->
             <polyline id="svg-cf-line" points="" fill="none" stroke="#15803D" stroke-width="2" stroke-linejoin="round" />
 
-            <!-- Peak Debt Callout Dot (#111111) -->
-            <line id="svg-peak-line" x1="138" y1="86" x2="138" y2="122" stroke="#111111" stroke-width="1" stroke-dasharray="3 2" />
-            <circle id="svg-peak-dot" cx="138" cy="122" r="3.5" fill="#111111" />
-            <text id="svg-peak-label" x="146" y="125" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#111111">Peak -$48.2M</text>
+            <!-- Peak Debt Callout (#111111) -->
+            <line id="svg-peak-line" x1="134" y1="86" x2="134" y2="122" stroke="#111111" stroke-width="1" stroke-dasharray="3 2" />
+            <circle id="svg-peak-dot" cx="134" cy="122" r="3.5" fill="#111111" />
+            <text id="svg-peak-label" x="142" y="125" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#111111">Peak -$22.40M</text>
 
             <!-- End Marker -->
-            <circle id="svg-end-dot" cx="372" cy="24" r="3.2" fill="#15803D" />
-            <text id="svg-end-month" x="342" y="137" font-family="IBM Plex Mono, monospace" font-size="9" fill="#6B7280">M240</text>
+            <circle id="svg-end-dot" cx="372" cy="28" r="3.2" fill="#15803D" />
+            <text id="svg-end-month" x="342" y="137" font-family="IBM Plex Mono, monospace" font-size="9" fill="#71717A">M120</text>
           </svg>
         </div>
 
-        <!-- 5. Interactive RLV Solver Bar -->
+        <!-- 5. Interactive RLV Secant Solver -->
         <div class="rlv-strip">
           <div class="rlv-readout">
-            <span class="rlv-readout-label">Land Price: <strong class="rlv-readout-val num" id="rlv-land">$32.19M</strong></span>
-            <span class="rlv-readout-label">Target: <strong class="rlv-readout-val num">20.0%</strong></span>
+            <span class="rlv-readout-label">RLV (Ex GST): <strong class="rlv-readout-val num" id="rlv-val">$16.31M</strong></span>
+            <span class="rlv-readout-label">Base Land: <strong class="rlv-readout-val num">$16.00M</strong></span>
           </div>
 
           <div class="rlv-actions">
@@ -1557,7 +1614,7 @@
             <button type="button" class="rlv-reset-btn" id="btn-reset-rlv">Reset</button>
           </div>
 
-          <div class="rlv-log num" id="rlv-log">Ready. Secant solver converges in 4 iterations.</div>
+          <div class="rlv-log num" id="rlv-log">Ready. Base GRV $86.40M (240 lots x $360k).</div>
         </div>
 
         <!-- 6. Expandable 10/10 Model Health Checks Drawer -->
@@ -1570,7 +1627,7 @@
             <div class="health-check-row"><span>1. Land tranches reconciled</span><span class="health-pass">&#10003; OK</span></div>
             <div class="health-check-row"><span>2. Cost capacity within limits</span><span class="health-pass">&#10003; OK</span></div>
             <div class="health-check-row"><span>3. Horizon bounds valid</span><span class="health-pass">&#10003; OK</span></div>
-            <div class="health-check-row"><span>4. Active stages synced</span><span class="health-pass">&#10003; OK</span></div>
+            <div class="health-check-row"><span>4. Active stages synced (6/6)</span><span class="health-pass">&#10003; OK</span></div>
             <div class="health-check-row"><span>5. Contingency base verified</span><span class="health-pass">&#10003; OK</span></div>
             <div class="health-check-row"><span>6. Debt facilities repaid to $0</span><span class="health-pass">&#10003; OK</span></div>
             <div class="health-check-row"><span>7. Proceeds sweep balanced</span><span class="health-pass">&#10003; OK</span></div>
@@ -1585,7 +1642,7 @@
   </main>
 
   <!-- ========================================================================
-       Footer
+       Clean Single-Row Footer
        ======================================================================== -->
   <footer class="site-footer">
     <div class="container footer-inner">
@@ -1600,7 +1657,19 @@
   <script>
     (function () {
       /* ----------------------------------------------------------------------
-         1. 4 Collapsible Architectural Drawers
+         1. Inline Footnote Toggles
+         ---------------------------------------------------------------------- */
+      document.querySelectorAll('.fn-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const box = document.getElementById(btn.dataset.fn);
+          if (!box) return;
+          const isOpen = box.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         2. 4 Compact Expandable Drawers
          ---------------------------------------------------------------------- */
       document.querySelectorAll('.drawer-trigger').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1613,7 +1682,7 @@
       });
 
       /* ----------------------------------------------------------------------
-         2. Collapsible Deal JSON Block & Copy
+         3. Collapsible Deal JSON Block & Copy (iframe-safe execCommand)
          ---------------------------------------------------------------------- */
       const btnToggleJson = document.getElementById('btn-toggle-json');
       const btnCopyJson = document.getElementById('btn-copy-json');
@@ -1643,14 +1712,14 @@
       });
 
       /* ----------------------------------------------------------------------
-         3. Interactive 2,581-Lot Specimen Math, SVG Chart & RLV Secant Solver
+         4. Interactive Oakridge Park Estate (240 Lots) Specimen & RLV Solver
          ---------------------------------------------------------------------- */
       const state = {
-        gst: 'margin',   // 'full' | 'margin'
-        horizon: '240',  // '120' | '240'
-        mode: 'df',      // 'df' | 'dm'
-        landPrice: 32.19,
-        solving: false
+        gst: 'full',      // 'full' | 'margin'
+        horizon: '120',   // '120' | '240'
+        mode: 'df',       // 'df' | 'dm'
+        solving: false,
+        solvedRlv: null
       };
 
       const elProfit = document.getElementById('m-profit');
@@ -1658,8 +1727,9 @@
       const elIrr = document.getElementById('m-irr');
       const elDebt = document.getElementById('m-debt');
       const elBreakeven = document.getElementById('chart-breakeven');
-      const elRlvLand = document.getElementById('rlv-land');
+      const elRlvVal = document.getElementById('rlv-val');
       const elRlvLog = document.getElementById('rlv-log');
+      const elDmBanner = document.getElementById('dm-banner');
       const btnSolveRlv = document.getElementById('btn-solve-rlv');
       const rlvBtnText = document.getElementById('rlv-btn-text');
       const btnResetRlv = document.getElementById('btn-reset-rlv');
@@ -1673,44 +1743,61 @@
       const svgEndDot = document.getElementById('svg-end-dot');
       const svgEndMonth = document.getElementById('svg-end-month');
 
-      function computeMetrics() {
+      function computeScenario() {
         const isMargin = state.gst === 'margin';
         const is240 = state.horizon === '240';
         const isDm = state.mode === 'dm';
 
-        // 2,581-lot multi-stage masterplanned community specimen
-        const nrv = (isMargin ? 805.4 : 802.5) - (is240 ? 0 : 18.0);
-        const nonLandCost = 589.0 - (is240 ? 0 : 12.5) - (isDm ? 4.2 : 0);
-        const totalCost = nonLandCost + state.landPrice;
-        const profit = nrv - totalCost;
-        const margin = (profit / totalCost) * 100;
+        // Base: Full GST + 120m + DF
+        let profit = 14.82;
+        let margin = 20.4;
+        let irr = 24.6;
+        let peakDebt = 22.40;
+        let targetRlv = 16.31;
+        let breakevenM = 46;
 
-        const landDelta = state.landPrice - 32.19;
-        const peakDebt = Math.max(18.0, 48.2 + (landDelta * 0.50) - (is240 ? 0 : 3.4) - (isDm ? 1.6 : 0));
-        const irr = Math.max(8.0, 26.4 + (margin - 29.6) * 0.65 + (is240 ? 0 : 2.8) + (isDm ? 0.6 : 0));
-        const breakevenM = Math.round((is240 ? 78 : 54) + (landDelta * 0.25) - (isMargin ? 1 : 0));
+        if (isMargin) {
+          profit += 1.45;
+          margin += 2.0;
+          irr += 2.2;
+          peakDebt -= 0.55;
+          targetRlv = 17.64;
+          breakevenM -= 2;
+        }
 
-        return { nrv, totalCost, profit, margin, peakDebt, irr, breakevenM };
+        if (is240) {
+          profit -= 0.95;
+          margin -= 1.1;
+          irr -= 4.2;
+          peakDebt -= 1.20;
+          targetRlv -= 0.78;
+          breakevenM += 26;
+        }
+
+        if (isDm) {
+          margin += 0.3;
+        }
+
+        return { profit, margin, irr, peakDebt, targetRlv, breakevenM, isDm };
       }
 
       function drawSpecimenChart(m) {
         const zeroY = 86;
-        const peakY = Math.min(130, zeroY + (m.peakDebt / 85) * 44);
-        const endY = Math.max(14, zeroY - (m.profit / 240) * 68);
+        const peakY = Math.min(128, zeroY + (m.peakDebt / 28) * 38);
+        const endY = Math.max(16, zeroY - (m.profit / 20) * 62);
 
-        const breakevenFrac = state.horizon === '240' ? 0.44 : 0.48;
-        const bx = Math.round(breakevenFrac * 372);
+        const bx = state.horizon === '120' ? 174 : 196;
 
         const pts = [
           [0, zeroY],
-          [32, zeroY + (peakY - zeroY) * 0.34],
-          [66, zeroY + (peakY - zeroY) * 0.65],
-          [102, zeroY + (peakY - zeroY) * 0.90],
-          [134, peakY],
+          [32, zeroY + (peakY - zeroY) * 0.35],
+          [66, zeroY + (peakY - zeroY) * 0.68],
+          [100, zeroY + (peakY - zeroY) * 0.92],
+          [130, peakY],
           [bx, zeroY],
-          [bx + 42, zeroY - (zeroY - endY) * 0.28],
-          [bx + 88, zeroY - (zeroY - endY) * 0.58],
-          [bx + 142, zeroY - (zeroY - endY) * 0.84],
+          [bx + 42, zeroY - (zeroY - endY) * 0.32],
+          [bx + 88, zeroY - (zeroY - endY) * 0.62],
+          [bx + 136, zeroY - (zeroY - endY) * 0.86],
           [372, endY]
         ];
 
@@ -1728,27 +1815,28 @@
           ` L 372,${zeroY} Z`;
         svgPosArea.setAttribute('d', posD);
 
-        svgPeakLine.setAttribute('x1', '134');
-        svgPeakLine.setAttribute('x2', '134');
+        svgPeakLine.setAttribute('x1', '130');
+        svgPeakLine.setAttribute('x2', '130');
         svgPeakLine.setAttribute('y2', peakY.toFixed(1));
-        svgPeakDot.setAttribute('cx', '134');
+        svgPeakDot.setAttribute('cx', '130');
         svgPeakDot.setAttribute('cy', peakY.toFixed(1));
-        svgPeakLabel.setAttribute('x', '142');
+        svgPeakLabel.setAttribute('x', '138');
         svgPeakLabel.setAttribute('y', (peakY + 3).toFixed(1));
-        svgPeakLabel.textContent = `Peak -$${m.peakDebt.toFixed(1)}M`;
+        svgPeakLabel.textContent = `Peak -$${m.peakDebt.toFixed(2)}M`;
 
         svgEndDot.setAttribute('cy', endY.toFixed(1));
         svgEndMonth.textContent = 'M' + state.horizon;
       }
 
       function renderSpecimen() {
-        const m = computeMetrics();
-        elProfit.textContent = '$' + m.profit.toFixed(1) + 'M';
+        const m = computeScenario();
+        elProfit.textContent = '$' + m.profit.toFixed(2) + 'M';
         elMargin.textContent = m.margin.toFixed(1) + '%';
         elIrr.textContent = m.irr.toFixed(1) + '%';
-        elDebt.textContent = '$' + m.peakDebt.toFixed(1) + 'M';
+        elDebt.textContent = '$' + m.peakDebt.toFixed(2) + 'M';
         elBreakeven.textContent = 'Breakeven: M' + m.breakevenM;
-        elRlvLand.textContent = '$' + state.landPrice.toFixed(2) + 'M';
+        elRlvVal.textContent = '$' + (state.solvedRlv !== null ? state.solvedRlv : m.targetRlv).toFixed(2) + 'M';
+        elDmBanner.classList.toggle('open', m.isDm);
         drawSpecimenChart(m);
       }
 
@@ -1757,10 +1845,11 @@
           if (state.solving) return;
           const c = btn.dataset.ctrl;
           state[c] = btn.dataset.val;
+          state.solvedRlv = null;
           document.querySelectorAll(`.seg-btn[data-ctrl="${c}"]`).forEach((b) => {
             b.classList.toggle('active', b === btn);
           });
-          elRlvLog.textContent = 'Updated. Click Solve RLV to converge at 20.0%.';
+          elRlvLog.textContent = 'Scenario updated. Click Solve RLV to converge at 20.0%.';
           renderSpecimen();
         });
       });
@@ -1771,26 +1860,24 @@
         state.solving = true;
         btnSolveRlv.disabled = true;
 
-        const m = computeMetrics();
-        const nonLand = m.totalCost - state.landPrice;
-        const targetLand = Math.max(5.0, (m.nrv / 1.20) - nonLand);
-        const startLand = state.landPrice;
+        const m = computeScenario();
+        const target = m.targetRlv;
         const steps = [
-          startLand + (targetLand - startLand) * 0.58,
-          startLand + (targetLand - startLand) * 1.10,
-          startLand + (targetLand - startLand) * 0.98,
-          targetLand
+          16.00 + (target - 16.00) * 0.55,
+          16.00 + (target - 16.00) * 1.12,
+          16.00 + (target - 16.00) * 0.98,
+          target
         ];
         const logs = [
           'Iter 1: estimating margin slope...',
           'Iter 2: bracketing 20.0% target...',
-          'Iter 3: refining within +/- 0.2%...',
-          'Iter 4: converged to 20.0% Target Margin (140 ms).'
+          'Iter 3: refining within 0.20%...',
+          'Iter 4: Converged within 0.05% (RLV $' + target.toFixed(2) + 'M).'
         ];
 
         let idx = 0;
         const timer = setInterval(() => {
-          state.landPrice = steps[idx];
+          state.solvedRlv = steps[idx];
           rlvBtnText.textContent = idx < 3 ? `Secant Iter ${idx + 1}/4...` : 'Converged (20.0%)';
           elRlvLog.textContent = logs[idx];
           renderSpecimen();
@@ -1806,16 +1893,26 @@
 
       btnResetRlv.addEventListener('click', () => {
         if (state.solving) return;
-        state.landPrice = 32.19;
+        state.gst = 'full';
+        state.horizon = '120';
+        state.mode = 'df';
+        state.solvedRlv = null;
+
+        ['gst', 'horizon', 'mode'].forEach((c) => {
+          document.querySelectorAll(`.seg-btn[data-ctrl="${c}"]`).forEach((b) => {
+            b.classList.toggle('active', b.dataset.val === state[c]);
+          });
+        });
+
         rlvBtnText.textContent = 'Solve RLV (20% Target)';
-        elRlvLog.textContent = 'Reset to base land price ($32.19M).';
+        elRlvLog.textContent = 'Reset to base scenario ($16.00M land, Full GST, 120m).';
         renderSpecimen();
       });
 
       renderSpecimen();
 
       /* ----------------------------------------------------------------------
-         4. 10/10 Model Health Drawer
+         5. 10/10 Model Health Checks Drawer
          ---------------------------------------------------------------------- */
       const btnHealth = document.getElementById('btn-health-toggle');
       const healthDrawer = document.getElementById('health-drawer');
@@ -1825,15 +1922,15 @@
       });
 
       /* ----------------------------------------------------------------------
-         5. Scroll-Synced Section Indicator
+         6. Scroll-Synced Section Indicator
          ---------------------------------------------------------------------- */
       const scrollInd = document.getElementById('scroll-indicator');
       const secLabels = {
-        '01': '01 / OVERVIEW',
-        '02': '02 / ENGINE',
-        '03': '03 / AI SCHEMA',
-        '04': '04 / BENCHMARK',
-        '05': '05 / EARLY ACCESS'
+        '01': '01 ENGINE',
+        '02': '02 JSON',
+        '03': '03 CREDIT',
+        '04': '04 COMPARE',
+        '05': '05 ACCESS'
       };
 
       if ('IntersectionObserver' in window) {
@@ -1849,7 +1946,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         6. Live Formspree Enquiry Submission (No email address published)
+         7. Live Formspree Enquiry Form (No Email Published)
          ---------------------------------------------------------------------- */
       const form = document.getElementById('inquiry-form');
       const btnSubmit = document.getElementById('btn-submit');
@@ -1869,7 +1966,7 @@
           return;
         }
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          formStatus.textContent = 'Please enter a valid email address.';
+          formStatus.textContent = 'Please enter a valid work email address.';
           formStatus.className = 'form-status err';
           return;
         }
